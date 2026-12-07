@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Papan Lost &amp; Found Sekolah</title>
+  <title>Papan Lost & Found Sekolah</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div class="corkboard">
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="Ubah Tema">🌙 Dark Mode</button>
     <div class="pinned-title">
-      <h1>Papan Lost &amp; Found</h1>
+      <h1>Papan Lost & Found</h1>
       <p>Tempel laporan barang hilang atau ditemukan di sini — langsung tersimpan, tidak perlu instalasi apa pun.</p>
     </div>
   </div>
@@ -37,10 +38,10 @@
         <select id="filterCategory">
           <option value="">Semua Kategori</option>
           <option value="Elektronik">Elektronik</option>
-          <option value="Buku & Alat Tulis">Buku &amp; Alat Tulis</option>
+          <option value="Buku & Alat Tulis">Buku & Alat Tulis</option>
           <option value="Pakaian">Pakaian</option>
           <option value="Aksesoris">Aksesoris</option>
-          <option value="Dompet & Kartu">Dompet &amp; Kartu</option>
+          <option value="Dompet & Kartu">Dompet & Kartu</option>
           <option value="Lainnya">Lainnya</option>
         </select>
       </div>
@@ -74,7 +75,7 @@
               <label for="category">Kategori</label>
               <select id="category" required>
                 <option value="">-- Pilih --</option>
-                <option value="Alat Tulis">Buku &amp; Alat Tulis</option>
+                <option value="Alat Tulis">Buku & Alat Tulis</option>
                 <option value="Aksesoris">Aksesoris</option>
                 <option value="Barang Pribadi">Barang Pribadi</option>
                 <option value="Elektronik">Elektronik</option>
@@ -134,8 +135,6 @@
           <button type="submit" class="btn">Masuk</button>
           <p id="loginMsg" class="form-msg"></p>
         </form>
-        <p style="font-size:0.78rem; color:var(--muted); margin-top:14px;"> 
-        </p>
       </div>
 
       <div id="adminDashboard" style="display:none;">
@@ -149,13 +148,37 @@
 
   </main>
 
-  <footer>Papan Lost &amp; Found Sekolah &mdash; data tersimpan otomatis dan bersama untuk semua pengunjung.</footer>
+  <footer>Papan Lost & Found Sekolah — data tersimpan otomatis dan bersama untuk semua pengunjung.</footer>
 
 <script>
 (function () {
   const STORAGE_KEY = 'lostfound-items';
+  const THEME_KEY = 'lostfound-theme';
   let items = [];
   let isAdmin = false;
+
+  // ---------- DARK MODE TOGGLE ----------
+  const themeToggle = document.getElementById('themeToggle');
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeToggle.textContent = '☀️ Light Mode';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      themeToggle.textContent = '🌙 Dark Mode';
+    }
+  }
+
+  const savedTheme = localStorage.getItem(THEME_KEY) ||
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(savedTheme);
+
+  themeToggle.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
 
   // ---------- TAB NAVIGATION ----------
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -190,7 +213,7 @@
 
   function escapeHTML(str) {
     if (str === null || str === undefined) return '';
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
   }
 
   function formatDate(str) {
@@ -234,10 +257,10 @@
         ${it.image ? `<img src="${it.image}" alt="${escapeHTML(it.item_name)}">` : ''}
         ${statusLabel}
         <h3>${escapeHTML(it.item_name)}</h3>
-        <div class="meta">${escapeHTML(it.location)} &middot; ${escapeHTML(it.category)}</div>
+        <div class="meta">${escapeHTML(it.location)} · ${escapeHTML(it.category)}</div>
         <div class="meta">${formatDate(it.event_date)}</div>
         <div class="desc">${escapeHTML(it.description || 'Tidak ada deskripsi tambahan.')}</div>
-        <div class="contact">Pelapor: ${escapeHTML(it.reporter_name)} &middot; ${escapeHTML(it.reporter_contact)}</div>
+        <div class="contact">Pelapor: ${escapeHTML(it.reporter_name)} · ${escapeHTML(it.reporter_contact)}</div>
       </div>
     `;
   }
@@ -363,7 +386,7 @@
         ${it.image ? `<img src="${it.image}" alt="${escapeHTML(it.item_name)}">` : ''}
         ${it.is_resolved ? '<span class="badge selesai">Selesai</span>' : `<span class="badge ${it.status}">${it.status === 'hilang' ? 'Hilang' : 'Ditemukan'}</span>`}
         <h3>${escapeHTML(it.item_name)}</h3>
-        <div class="meta">${escapeHTML(it.location)} &middot; ${escapeHTML(it.category)}</div>
+        <div class="meta">${escapeHTML(it.location)} · ${escapeHTML(it.category)}</div>
         <div class="contact">Pelapor: ${escapeHTML(it.reporter_name)} (${escapeHTML(it.reporter_contact)})</div>
         <div class="actions">
           <button class="btn-outline" data-action="resolve" data-id="${it.id}">${it.is_resolved ? 'Batal Selesai' : 'Tandai Selesai'}</button>
